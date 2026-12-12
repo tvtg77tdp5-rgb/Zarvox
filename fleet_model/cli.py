@@ -1,0 +1,69 @@
+import argparse
+
+from .analysis import by_fleet, by_type, land_attack_salvo, summarize
+from .simulation import simulate_availability
+from .vessels import FLEET_DATA
+
+
+def _print_summary(title, s):
+    print(f"{title}")
+    print(f"  vessels (total/active): {s.vessels}/{s.active}")
+    print(f"  displacement (active):  {s.displacement_t:,} t")
+    print(f"  strike VLS cells:       {s.strike_vls}")
+    print(f"  SAM VLS cells:          {s.sam_vls}")
+    print(f"  SLBM tubes:             {s.slbm_tubes}")
+    print(f"  anti-ship launchers:    {s.ashm_launchers}")
+    print(f"  land-attack salvo:      {s.land_attack_salvo} missiles")
+    print(f"  power projection score: {s.projection:.1f}")
+
+
+def cmd_summary(_args) -> None:
+    _print_summary("Russian fleet — overall capability (active hulls)", summarize(FLEET_DATA))
+
+
+def cmd_fleets(_args) -> None:
+    for fleet, s in by_fleet(FLEET_DATA).items():
+        _print_summary(f"\n{fleet} Fleet", s)
+
+
+def cmd_types(_args) -> None:
+    for stype, s in by_type(FLEET_DATA).items():
+        _print_summary(f"\n{stype.value.upper()}s", s)
+
+
+def cmd_salvo(_args) -> None:
+    total = land_attack_salvo(FLEET_DATA)
+    print(f"Estimated first land-attack salvo (active hulls): {total} cruise missiles")
+    for fleet, s in by_fleet(FLEET_DATA).items():
+        print(f"  {fleet:<10} {s.land_attack_salvo:>4}")
+
+
+def cmd_simulate(args) -> None:
+    result = simulate_availability(FLEET_DATA, trials=args.trials, seed=args.seed)
+    print(f"Availability simulation over {result.trials} trials")
+    print(f"  mean available hulls: {result.mean:.1f}")
+    print(f"  stdev:                {result.stdev:.2f}")
+    print(f"  p05 / p50 / p95:      {result.p05:.0f} / {result.p50:.0f} / {result.p95:.0f}")
+    print(f"  min / max:            {result.min_available} / {result.max_available}")
+
+
+def build_parser() -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser(
+        prog="fleet_model",
+        description="Capability and availability model of the Russian fleet (approximate open-source figures).",
+    )
+    sub = parser.add_subparsers(dest="command", required=True)
+    sub.add_parser("summary", help="overall capability summary").set_defaults(func=cmd_summary)
+    sub.add_parser("fleets", help="per-fleet breakdown").set_defaults(func=cmd_fleets)
+    sub.add_parser("types", help="per-ship-type breakdown").set_defaults(func=cmd_types)
+    sub.add_parser("salvo", help="estimated land-attack missile salvo").set_defaults(func=cmd_salvo)
+    sim = sub.add_parser("simulate", help="Monte Carlo readiness simulation")
+    sim.add_argument("--trials", type=int, default=10000)
+    sim.add_argument("--seed", type=int, default=None)
+    sim.set_defaults(func=cmd_simulate)
+    return parser
+
+
+def main(argv=None) -> None:
+    args = build_parser().parse_args(argv)
+    args.func(args)
