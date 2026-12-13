@@ -162,6 +162,17 @@ class TestWeb(unittest.TestCase):
         self.assertEqual(len(fleets), 5)
         self.assertTrue(any(t["name"] == "ssbn" for t in types))
 
+    def test_api_vessels(self):
+        status, data = self.get_json("/api/vessels")
+        self.assertEqual(status, 200)
+        self.assertEqual(len(data), len(FLEET_DATA))
+        for row in data:
+            self.assertTrue(row["name"])
+            self.assertIn("<svg", row["icon"])
+        names = [r["name"] for r in data]
+        self.assertIn("Pyotr Velikiy", names)
+        self.assertIn("Moskva", names)
+
     def test_api_info(self):
         status, data = self.get_json("/api/info")
         self.assertEqual(status, 200)
@@ -215,6 +226,7 @@ class TestStaticReport(unittest.TestCase):
         self.assertIn(f'"active": {summarize(FLEET_DATA).active}', html)
         self.assertIn("window.__STATIC_SIM__", html)
         self.assertIn("/api/info", html)
+        self.assertIn("Pyotr Velikiy", html)
         self.assertIn("<svg", html)
         self.assertNotIn("BANNER_PLACEHOLDER", html)
 

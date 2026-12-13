@@ -27,6 +27,8 @@ python3 -m fleet_model fleets
 python3 -m fleet_model types
 python3 -m fleet_model salvo
 python3 -m fleet_model simulate --trials 10000 --seed 42
+python3 -m fleet_model ships                              # every vessel, precise name + class
+python3 -m fleet_model explain vls                        # plain-language glossary
 ```
 
 ### Web dashboard
@@ -36,8 +38,10 @@ python3 -m fleet_model serve --port 8000
 ```
 
 Then open http://127.0.0.1:8000 — a dashboard with capability cards, per-fleet and
-per-type tables, and an interactive readiness simulation. The server binds to
-loopback only. JSON API: `/api/summary`, `/api/fleets`, `/api/types`,
+per-type tables, a full **Ships** table (icon + precise name, class, type, fleet,
+displacement, status, readiness for every vessel), and an interactive readiness
+simulation. The server binds to loopback only. JSON API: `/api/summary`,
+`/api/fleets`, `/api/types`, `/api/vessels`, `/api/info`,
 `/api/simulate?trials=10000&seed=42`.
 
 ### Static report (no server)

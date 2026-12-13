@@ -41,6 +41,8 @@ BANNER_PLACEHOLDER
 <table id="fleets"></table>
 <h2>Ship types</h2>
 <table id="types"></table>
+<h2>Ships</h2>
+<table id="ships"></table>
 <h2>Readiness simulation</h2>
 <form id="sim">
   <label>Trials <input id="trials" type="number" value="10000" min="1" max="1000000"></label>
@@ -67,6 +69,7 @@ function renderTable(id, rows, cols) {
   t.innerHTML = '<tr>' + cols.map(c => `<th>${c[1]}</th>`).join('') + '</tr>' +
     rows.map(r => '<tr>' + cols.map(c => {
       const v = r[c[0]];
+      if (c[0] === 'icon') return `<td style="text-align:center">${v}</td>`;
       return `<td>${typeof v === 'number' ? fmt(Math.round(v * 10) / 10) : v}</td>`;
     }).join('') + '</tr>').join('');
 }
@@ -82,6 +85,8 @@ async function load() {
   ].map(([k, v]) => `<div class="card"><div class="k">${k}</div><div class="v">${v}</div></div>`).join('');
   renderTable('fleets', await get('/api/fleets'), cols);
   renderTable('types', await get('/api/types'), cols);
+  const shipCols = [['icon',''],['name','Ship'],['class','Class'],['type','Type'],['fleet','Fleet'],['displacement_t','Displacement t'],['status','Status'],['readiness','Readiness']];
+  renderTable('ships', await get('/api/vessels'), shipCols);
   const info = await get('/api/info');
   document.getElementById('fleet-info').innerHTML =
     Object.entries(info.fleets).map(([k, v]) => `<li><b>${k} Fleet</b> — ${v}</li>`).join('');
@@ -110,6 +115,19 @@ load();
 </body>
 </html>
 """
+
+
+def vessel_payload(v):
+    return {
+        "name": v.name,
+        "class": v.klass,
+        "type": v.ship_type.value,
+        "icon": SHIP_ICONS[v.ship_type],
+        "fleet": v.fleet,
+        "displacement_t": v.displacement_t,
+        "status": v.status,
+        "readiness": v.readiness,
+    }
 
 
 def info_payload():
@@ -177,6 +195,8 @@ class FleetHandler(BaseHTTPRequestHandler):
                 ])
             elif path == "/api/info":
                 self._json(info_payload())
+            elif path == "/api/vessels":
+                self._json([vessel_payload(v) for v in FLEET_DATA])
             elif path == "/api/simulate":
                 qs = parse_qs(parsed.query)
                 trials = min(int(qs.get("trials", ["10000"])[0]), 1_000_000)
@@ -213,6 +233,7 @@ def build_static_data():
             summary_payload(t.value, s) for t, s in by_type(FLEET_DATA).items()
         ],
         "/api/info": info_payload(),
+        "/api/vessels": [vessel_payload(v) for v in FLEET_DATA],
     }
 
 

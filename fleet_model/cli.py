@@ -73,6 +73,7 @@ def build_parser() -> argparse.ArgumentParser:
     exp = sub.add_parser("explain", help="plain-language explanation of a term, ship type, or fleet")
     exp.add_argument("term", nargs="?", default=None)
     exp.set_defaults(func=cmd_explain)
+    sub.add_parser("ships", help="list every vessel with its precise name").set_defaults(func=cmd_ships)
     return parser
 
 
@@ -84,6 +85,12 @@ def cmd_report(args) -> None:
     with open(args.output, "w", encoding="utf-8") as f:
         f.write(render_static_html())
     print(f"Wrote static report to {args.output}")
+
+
+def cmd_ships(_args) -> None:
+    print(f"{'Ship':<28} {'Class':<28} {'Type':<10} {'Fleet':<10} {'Disp t':>8}  Status")
+    for v in FLEET_DATA:
+        print(f"{v.name:<28} {v.klass:<28} {v.ship_type.value:<10} {v.fleet:<10} {v.displacement_t:>8,}  {v.status}")
 
 
 def cmd_explain(args) -> None:
