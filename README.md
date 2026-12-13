@@ -1,5 +1,7 @@
 # Russian Fleet Capability Model
 
+> **[Open the static report: report.html](report.html)** — a self-contained dashboard (works offline, no server needed).
+
 A small, dependency-free Python model of the Russian Navy's order of battle and
 capability. Vessel figures are approximate open-source estimates, intended for
 modeling and simulation rather than operational use.
