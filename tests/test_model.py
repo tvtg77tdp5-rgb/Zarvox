@@ -1,4 +1,8 @@
+import json
+import threading
 import unittest
+import urllib.error
+import urllib.request
 
 from fleet_model.analysis import (
     PROJECTION_WEIGHTS,
@@ -17,6 +21,7 @@ from fleet_model.vessels import (
     ShipType,
     Vessel,
 )
+from fleet_model.web import make_server
 
 
 def make_vessel(name, status="active", readiness=1.0, **arm):
@@ -114,6 +119,62 @@ class TestSimulation(unittest.TestCase):
     def test_invalid_trials(self):
         with self.assertRaises(ValueError):
             simulate_availability(FLEET_DATA, trials=0)
+
+
+class TestWeb(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.server = make_server("127.0.0.1", 0)
+        cls.thread = threading.Thread(target=cls.server.serve_forever, daemon=True)
+        cls.thread.start()
+        cls.base = f"http://127.0.0.1:{cls.server.server_address[1]}"
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.server.shutdown()
+        cls.server.server_close()
+        cls.thread.join(timeout=5)
+
+    def get(self, path):
+        with urllib.request.urlopen(self.base + path, timeout=10) as resp:
+            return resp.status, resp.read()
+
+    def get_json(self, path):
+        status, body = self.get(path)
+        return status, json.loads(body)
+
+    def test_index_page(self):
+        status, body = self.get("/")
+        self.assertEqual(status, 200)
+        self.assertIn(b"Russian Fleet Capability Model", body)
+
+    def test_api_summary(self):
+        status, data = self.get_json("/api/summary")
+        self.assertEqual(status, 200)
+        self.assertEqual(data["active"], summarize(FLEET_DATA).active)
+        self.assertGreater(data["land_attack_salvo"], 0)
+
+    def test_api_fleets_and_types(self):
+        _, fleets = self.get_json("/api/fleets")
+        _, types = self.get_json("/api/types")
+        self.assertEqual(len(fleets), 5)
+        self.assertTrue(any(t["name"] == "ssbn" for t in types))
+
+    def test_api_simulate(self):
+        status, data = self.get_json("/api/simulate?trials=200&seed=42")
+        self.assertEqual(status, 200)
+        self.assertEqual(data["trials"], 200)
+        self.assertGreater(data["mean"], 0)
+
+    def test_api_simulate_bad_params(self):
+        with self.assertRaises(urllib.error.HTTPError) as ctx:
+            self.get("/api/simulate?trials=abc")
+        self.assertEqual(ctx.exception.code, 400)
+
+    def test_404(self):
+        with self.assertRaises(urllib.error.HTTPError) as ctx:
+            self.get("/nope")
+        self.assertEqual(ctx.exception.code, 404)
 
 
 if __name__ == "__main__":

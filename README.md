@@ -27,6 +27,26 @@ python3 -m fleet_model salvo
 python3 -m fleet_model simulate --trials 10000 --seed 42
 ```
 
+### Web dashboard
+
+```bash
+python3 -m fleet_model serve --port 8000
+```
+
+Then open http://127.0.0.1:8000 — a dashboard with capability cards, per-fleet and
+per-type tables, and an interactive readiness simulation. The server binds to
+loopback only. JSON API: `/api/summary`, `/api/fleets`, `/api/types`,
+`/api/simulate?trials=10000&seed=42`.
+
+### Library
+
+```python
+from fleet_model import FLEET_DATA, summarize, by_fleet, simulate_availability
+
+print(summarize(FLEET_DATA).land_attack_salvo)
+print(simulate_availability(FLEET_DATA, trials=10000, seed=42).mean)
+```
+
 ## Tests
 
 ```bash

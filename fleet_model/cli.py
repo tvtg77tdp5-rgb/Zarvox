@@ -3,6 +3,7 @@ import argparse
 from .analysis import by_fleet, by_type, land_attack_salvo, summarize
 from .simulation import simulate_availability
 from .vessels import FLEET_DATA
+from .web import run_server
 
 
 def _print_summary(title, s):
@@ -61,7 +62,15 @@ def build_parser() -> argparse.ArgumentParser:
     sim.add_argument("--trials", type=int, default=10000)
     sim.add_argument("--seed", type=int, default=None)
     sim.set_defaults(func=cmd_simulate)
+    serve = sub.add_parser("serve", help="launch the web dashboard (loopback only)")
+    serve.add_argument("--host", default="127.0.0.1")
+    serve.add_argument("--port", type=int, default=8000)
+    serve.set_defaults(func=cmd_serve)
     return parser
+
+
+def cmd_serve(args) -> None:
+    run_server(host=args.host, port=args.port)
 
 
 def main(argv=None) -> None:
