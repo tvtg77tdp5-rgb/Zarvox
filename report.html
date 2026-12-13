@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Russian Fleet Model</title>
+<style>
+ body { font-family: system-ui, sans-serif; margin: 2rem; color: #1a1a2e; background: #f7f8fa; }
+ h1 { margin-bottom: 0.25rem; }
+ .sub { color: #666; margin-top: 0; }
+ .cards { display: flex; flex-wrap: wrap; gap: 1rem; margin: 1rem 0; }
+ .card { background: #fff; border: 1px solid #ddd; border-radius: 8px; padding: 0.75rem 1.25rem; min-width: 140px; }
+ .card .k { font-size: 0.8rem; color: #666; }
+ .card .v { font-size: 1.4rem; font-weight: 600; }
+ table { border-collapse: collapse; margin: 0.5rem 0 1.5rem; background: #fff; }
+ th, td { border: 1px solid #ddd; padding: 6px 12px; text-align: right; }
+ th:first-child, td:first-child { text-align: left; }
+ th { background: #eef0f4; }
+ form { margin: 0.5rem 0; }
+ input { width: 9rem; padding: 4px 6px; }
+ button { padding: 5px 14px; }
+ #sim-result { font-weight: 600; margin-top: 0.5rem; }
+</style>
+<script>window.__DATA__={"/api/summary": {"name": "All fleets", "vessels": 84, "active": 73, "displacement_t": 571690, "strike_vls": 352, "sam_vls": 740, "slbm_tubes": 208, "ashm_launchers": 148, "land_attack_salvo": 396, "projection": 941.3}, "/api/fleets": [{"name": "Baltic", "vessels": 11, "active": 11, "displacement_t": 22110, "strike_vls": 48, "sam_vls": 12, "slbm_tubes": 0, "ashm_launchers": 8, "land_attack_salvo": 56, "projection": 42.05}, {"name": "Black Sea", "vessels": 20, "active": 16, "displacement_t": 47710, "strike_vls": 72, "sam_vls": 72, "slbm_tubes": 0, "ashm_launchers": 0, "land_attack_salvo": 88, "projection": 84.9}, {"name": "Caspian", "vessels": 3, "active": 3, "displacement_t": 2400, "strike_vls": 16, "sam_vls": 0, "slbm_tubes": 0, "ashm_launchers": 0, "land_attack_salvo": 16, "projection": 9.4}, {"name": "Northern", "vessels": 25, "active": 20, "displacement_t": 332300, "strike_vls": 112, "sam_vls": 320, "slbm_tubes": 160, "ashm_launchers": 68, "land_attack_salvo": 112, "projection": 520.85}, {"name": "Pacific", "vessels": 25, "active": 23, "displacement_t": 167170, "strike_vls": 104, "sam_vls": 336, "slbm_tubes": 48, "ashm_launchers": 72, "land_attack_salvo": 124, "projection": 284.1}], "/api/types": [{"name": "auxiliary", "vessels": 1, "active": 1, "displacement_t": 500, "strike_vls": 0, "sam_vls": 0, "slbm_tubes": 0, "ashm_launchers": 0, "land_attack_salvo": 0, "projection": 0.9}, {"name": "corvette", "vessels": 24, "active": 24, "displacement_t": 32100, "strike_vls": 152, "sam_vls": 92, "slbm_tubes": 0, "ashm_launchers": 40, "land_attack_salvo": 152, "projection": 98.25}, {"name": "cruiser", "vessels": 3, "active": 3, "displacement_t": 51000, "strike_vls": 0, "sam_vls": 224, "slbm_tubes": 0, "ashm_launchers": 52, "land_attack_salvo": 0, "projection": 144.0}, {"name": "destroyer", "vessels": 4, "active": 4, "displacement_t": 30000, "strike_vls": 0, "sam_vls": 256, "slbm_tubes": 0, "ashm_launchers": 32, "land_attack_salvo": 0, "projection": 76.5}, {"name": "frigate", "vessels": 6, "active": 6, "displacement_t": 28200, "strike_vls": 72, "sam_vls": 168, "slbm_tubes": 0, "ashm_launchers": 0, "land_attack_salvo": 72, "projection": 70.5}, {"name": "landing", "vessels": 6, "active": 6, "displacement_t": 29320, "strike_vls": 0, "sam_vls": 0, "slbm_tubes": 0, "ashm_launchers": 0, "land_attack_salvo": 0, "projection": 30.4}, {"name": "ssbn", "vessels": 13, "active": 13, "displacement_t": 272500, "strike_vls": 0, "sam_vls": 0, "slbm_tubes": 208, "ashm_launchers": 0, "land_attack_salvo": 0, "projection": 402.0}, {"name": "ssgn", "vessels": 5, "active": 5, "displacement_t": 79200, "strike_vls": 128, "sam_vls": 0, "slbm_tubes": 0, "ashm_launchers": 24, "land_attack_salvo": 128, "projection": 92.5}, {"name": "ssk", "vessels": 10, "active": 10, "displacement_t": 36100, "strike_vls": 0, "sam_vls": 0, "slbm_tubes": 0, "ashm_launchers": 0, "land_attack_salvo": 40, "projection": 20.25}, {"name": "ssn", "vessels": 1, "active": 1, "displacement_t": 12770, "strike_vls": 0, "sam_vls": 0, "slbm_tubes": 0, "ashm_launchers": 0, "land_attack_salvo": 4, "projection": 6.0}], "/api/info": {"terms": {"displacement": "How heavy a ship is, in tonnes of water it pushes aside. Bigger displacement generally means a bigger, more capable ship.", "vls": "Vertical Launch System: cells set into the deck that missiles launch from straight upward. 'Strike VLS' cells hold cruise missiles (e.g. Kalibr) that can hit land or sea targets; 'SAM VLS' cells hold air-defence missiles.", "land-attack salvo": "The estimated number of cruise missiles the fleet could fire at land targets in a first wave.", "slbm": "Submarine-Launched Ballistic Missile: a nuclear-armed missile fired from a submarine. These are the backbone of strategic deterrence, not used in conventional strikes.", "ssbn": "Ballistic-missile submarine (nuclear-powered). Carries SLBMs; exists to deter nuclear attack.", "ssgn": "Cruise-missile submarine (nuclear-powered). Built to attack aircraft carriers and land targets with many cruise missiles.", "ssn": "Nuclear-powered attack submarine. Hunts other submarines and surface ships; does not carry ballistic missiles.", "ssk": "Diesel-electric submarine (the 'K' comes from the Russian 'Kilo' class name). Quiet and cheap; used for coastal defence and Kalibr cruise-missile strikes.", "anti-ship missile": "A missile designed to sink other ships.", "sam": "Surface-to-Air Missile: air defence, for shooting down aircraft and incoming missiles.", "cruise missile": "A guided missile that flies like a small aircraft at low altitude; can travel hundreds of kilometres and is hard to intercept.", "torpedo": "A self-propelled underwater weapon. Some submarines can also launch cruise missiles through their torpedo tubes.", "readiness": "The estimated probability that a ship is actually deployable right now, accounting for repairs, maintenance and crew availability.", "power projection": "A rough score of how much military weight a fleet can bring to bear away from home. Each ship type has a weight (carriers most, small boats least), scaled by readiness.", "status": "active / building / refit / reserve / damaged / sunk. Only 'active' and 'building' hulls count toward the capability totals."}, "fleets": {"Northern": "Main base Severomorsk (near Murmansk). Home of the nuclear submarine force and the only aircraft carrier; the strongest fleet.", "Pacific": "Main base Vladivostok. Covers the Asia-Pacific; second-largest fleet.", "Black Sea": "Main base Sevastopol (Crimea). Small but missile-heavy: frigates, corvettes and diesel submarines.", "Baltic": "Main base Baltiysk (near Kaliningrad). Mostly small missile corvettes and older diesel submarines.", "Caspian": "Caspian Flotilla. Small missile ships able to strike targets around the Caspian Sea."}, "ship_types": [{"type": "carrier", "label": "Aircraft carrier", "description": "A floating airbase. Russia has one, Admiral Kuznetsov, currently in long-term refit.", "icon": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 32\" width=\"64\" height=\"32\" fill=\"#1f3a5f\" aria-hidden=\"true\"><path d=\"M4 20h56l-5 7H9z\"/><rect x=\"10\" y=\"15\" width=\"38\" height=\"5\"/><rect x=\"44\" y=\"8\" width=\"9\" height=\"12\"/><rect x=\"47\" y=\"5\" width=\"2\" height=\"3\"/></svg>"}, {"type": "cruiser", "label": "Cruiser", "description": "A large surface warship. Russia's cruisers (Kirov and Slava classes) carry heavy anti-ship missile armament.", "icon": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 32\" width=\"64\" height=\"32\" fill=\"#1f3a5f\" aria-hidden=\"true\"><path d=\"M4 20h56l-5 7H9z\"/><rect x=\"14\" y=\"12\" width=\"16\" height=\"8\"/><rect x=\"32\" y=\"9\" width=\"10\" height=\"11\"/><rect x=\"20\" y=\"6\" width=\"3\" height=\"6\"/><rect x=\"10\" y=\"16\" width=\"4\" height=\"4\"/></svg>"}, {"type": "destroyer", "label": "Destroyer", "description": "An ocean-going escort ship; Russia's are mostly Udaloy-class anti-submarine destroyers.", "icon": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 32\" width=\"64\" height=\"32\" fill=\"#1f3a5f\" aria-hidden=\"true\"><path d=\"M4 21h56l-5 6H9z\"/><rect x=\"16\" y=\"14\" width=\"14\" height=\"7\"/><rect x=\"32\" y=\"10\" width=\"8\" height=\"11\"/><rect x=\"22\" y=\"8\" width=\"2\" height=\"6\"/><circle cx=\"12\" cy=\"17\" r=\"2.5\"/></svg>"}, {"type": "frigate", "label": "Frigate", "description": "A medium escort warship. Modern Admiral Gorshkov-class frigates carry 16 cruise-missile cells.", "icon": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 32\" width=\"64\" height=\"32\" fill=\"#1f3a5f\" aria-hidden=\"true\"><path d=\"M6 21h52l-5 6H11z\"/><rect x=\"18\" y=\"15\" width=\"12\" height=\"6\"/><rect x=\"32\" y=\"11\" width=\"7\" height=\"10\"/><rect x=\"23\" y=\"9\" width=\"2\" height=\"6\"/><circle cx=\"14\" cy=\"18\" r=\"2\"/></svg>"}, {"type": "corvette", "label": "Corvette", "description": "A small warship for coastal waters. Many recent Russian corvettes are small missile boats with 8 Kalibr cruise missiles each.", "icon": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 32\" width=\"64\" height=\"32\" fill=\"#1f3a5f\" aria-hidden=\"true\"><path d=\"M8 22h48l-4 5H12z\"/><rect x=\"20\" y=\"16\" width=\"10\" height=\"6\"/><rect x=\"32\" y=\"13\" width=\"6\" height=\"9\"/><rect x=\"24\" y=\"12\" width=\"2\" height=\"4\"/></svg>"}, {"type": "ssbn", "label": "Ballistic-missile submarine", "description": "Nuclear submarine carrying SLBMs (Borei and Delta classes) \u2014 the strategic nuclear deterrent.", "icon": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 32\" width=\"64\" height=\"32\" fill=\"#1f3a5f\" aria-hidden=\"true\"><path d=\"M6 22c0-2 4-3 10-3h30c6 0 12 1 12 3s-6 3-12 3H16c-6 0-10-1-10-3z\"/><rect x=\"18\" y=\"14\" width=\"22\" height=\"5\"/><rect x=\"40\" y=\"12\" width=\"6\" height=\"7\"/></svg>"}, {"type": "ssgn", "label": "Cruise-missile submarine", "description": "Nuclear submarine built to attack carrier groups and land targets (Oscar II and Yasen classes).", "icon": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 32\" width=\"64\" height=\"32\" fill=\"#1f3a5f\" aria-hidden=\"true\"><path d=\"M6 22c0-2 4-3 10-3h30c6 0 12 1 12 3s-6 3-12 3H16c-6 0-10-1-10-3z\"/><rect x=\"14\" y=\"13\" width=\"28\" height=\"6\"/><rect x=\"42\" y=\"15\" width=\"5\" height=\"4\"/></svg>"}, {"type": "ssn", "label": "Attack submarine", "description": "Nuclear submarine that hunts other submarines and ships (Akula class).", "icon": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 32\" width=\"64\" height=\"32\" fill=\"#1f3a5f\" aria-hidden=\"true\"><path d=\"M6 22c0-2 4-3 10-3h30c6 0 12 1 12 3s-6 3-12 3H16c-6 0-10-1-10-3z\"/><rect x=\"26\" y=\"14\" width=\"6\" height=\"5\"/></svg>"}, {"type": "ssk", "label": "Diesel submarine", "description": "Quiet diesel-electric submarine (Kilo class) for coastal defence and Kalibr strikes.", "icon": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 32\" width=\"64\" height=\"32\" fill=\"#1f3a5f\" aria-hidden=\"true\"><path d=\"M8 22c0-2 4-3 9-3h26c6 0 11 1 11 3s-5 3-11 3H17c-5 0-9-1-9-3z\"/><rect x=\"26\" y=\"15\" width=\"5\" height=\"4\"/></svg>"}, {"type": "landing", "label": "Landing ship", "description": "Amphibious ship that carries troops, vehicles and landing craft to a beach.", "icon": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 32\" width=\"64\" height=\"32\" fill=\"#1f3a5f\" aria-hidden=\"true\"><path d=\"M4 20h56l-6 7H10z\"/><rect x=\"12\" y=\"12\" width=\"26\" height=\"8\"/><rect x=\"40\" y=\"14\" width=\"10\" height=\"6\"/><rect x=\"16\" y=\"8\" width=\"4\" height=\"4\"/></svg>"}, {"type": "auxiliary", "label": "Auxiliary / patrol craft", "description": "Small support and patrol vessels, e.g. in the Caspian Flotilla.", "icon": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 32\" width=\"64\" height=\"32\" fill=\"#1f3a5f\" aria-hidden=\"true\"><path d=\"M10 23h44l-4 5H14z\"/><rect x=\"24\" y=\"17\" width=\"10\" height=\"6\"/><rect x=\"28\" y=\"13\" width=\"2\" height=\"4\"/></svg>"}]}};window.__STATIC_SIM__={"seed": 42, "trials": 10000, "mean": 55.09, "stdev": 3.6, "p05": 49.0, "p50": 55.0, "p95": 61.0, "min_available": 41, "max_available": 69};</script>
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 40" width="320" height="40" aria-hidden="true"><rect width="320" height="40" rx="6" fill="#1f3a5f"/><path d="M0 30 q20 -8 40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 v10 h-320 z" fill="#3d6ea5"/><path d="M150 26 l60 0 l-6 8 l-48 0 z" fill="#f7f8fa"/><rect x="168" y="18" width="18" height="8" fill="#f7f8fa"/><rect x="188" y="14" width="6" height="12" fill="#f7f8fa"/><circle cx="40" cy="12" r="5" fill="#f7f8fa" opacity="0.8"/></svg>
+<h1>Russian Fleet Capability Model</h1>
+<p class="sub">Approximate open-source figures &middot; active hulls only &middot; plain-language explanations below</p>
+<div class="cards" id="cards"></div>
+<h2>Fleets</h2>
+<table id="fleets"></table>
+<h2>Ship types</h2>
+<table id="types"></table>
+<h2>Readiness simulation</h2>
+<form id="sim">
+  <label>Trials <input id="trials" type="number" value="10000" min="1" max="1000000"></label>
+  <label>Seed <input id="seed" type="number" placeholder="random"></label>
+  <button type="submit">Run</button>
+</form>
+<div id="sim-result"></div>
+<h2>About this model</h2>
+<p>This dashboard summarizes an approximate picture of the Russian Navy: which ships exist, which fleet they belong to, what weapons they carry, and how many could realistically put to sea. Numbers are open-source estimates, not exact counts.</p>
+<h3>Fleets</h3>
+<ul id="fleet-info"></ul>
+<h3>Ship types</h3>
+<ul id="type-info"></ul>
+<h3>Glossary</h3>
+<dl id="glossary"></dl>
+<script>
+const fmt = n => Number(n).toLocaleString();
+async function get(url) {
+  if (window.__DATA__ && url in window.__DATA__) return window.__DATA__[url];
+  const r = await fetch(url); return r.json();
+}
+function renderTable(id, rows, cols) {
+  const t = document.getElementById(id);
+  t.innerHTML = '<tr>' + cols.map(c => `<th>${c[1]}</th>`).join('') + '</tr>' +
+    rows.map(r => '<tr>' + cols.map(c => {
+      const v = r[c[0]];
+      return `<td>${typeof v === 'number' ? fmt(Math.round(v * 10) / 10) : v}</td>`;
+    }).join('') + '</tr>').join('');
+}
+const cols = [['name','Name'],['active','Active'],['displacement_t','Displacement t'],['strike_vls','Strike VLS'],['sam_vls','SAM VLS'],['slbm_tubes','SLBM'],['ashm_launchers','AShM'],['land_attack_salvo','Salvo'],['projection','Projection']];
+async function load() {
+  const s = await get('/api/summary');
+  document.getElementById('cards').innerHTML = [
+    ['Active hulls', s.active + ' / ' + s.vessels],
+    ['Displacement', fmt(s.displacement_t) + ' t'],
+    ['Land-attack salvo', fmt(s.land_attack_salvo)],
+    ['SLBM tubes', fmt(s.slbm_tubes)],
+    ['Projection', s.projection]
+  ].map(([k, v]) => `<div class="card"><div class="k">${k}</div><div class="v">${v}</div></div>`).join('');
+  renderTable('fleets', await get('/api/fleets'), cols);
+  renderTable('types', await get('/api/types'), cols);
+  const info = await get('/api/info');
+  document.getElementById('fleet-info').innerHTML =
+    Object.entries(info.fleets).map(([k, v]) => `<li><b>${k} Fleet</b> — ${v}</li>`).join('');
+  document.getElementById('type-info').innerHTML =
+    info.ship_types.map(t => `<li>${t.icon}<br><b>${t.label}</b> — ${t.description}</li>`).join('');
+  document.getElementById('glossary').innerHTML =
+    Object.entries(info.terms).map(([k, v]) => `<dt><b>${k}</b></dt><dd>${v}</dd>`).join('');
+}
+document.getElementById('sim').addEventListener('submit', async e => {
+  e.preventDefault();
+  const out = document.getElementById('sim-result');
+  if (window.__STATIC_SIM__) {
+    const r = window.__STATIC_SIM__;
+    out.textContent = `(precomputed, seed ${r.seed}, ${r.trials} trials) mean ${r.mean} hulls (stdev ${r.stdev}), p05/p50/p95 = ${r.p05}/${r.p50}/${r.p95}, min/max ${r.min_available}/${r.max_available}`;
+    return;
+  }
+  const trials = document.getElementById('trials').value;
+  const seed = document.getElementById('seed').value;
+  const r = await get(`/api/simulate?trials=${trials}&seed=${seed}`);
+  if (r.error) { out.textContent = 'Error: ' + r.error; return; }
+  out.textContent =
+    `mean ${r.mean} hulls (stdev ${r.stdev}), p05/p50/p95 = ${r.p05}/${r.p50}/${r.p95}, min/max ${r.min_available}/${r.max_available}`;
+});
+load();
+</script>
+</body>
+</html>
