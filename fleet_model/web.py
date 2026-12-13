@@ -3,6 +3,8 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, urlparse
 
 from .analysis import by_fleet, by_type, summarize
+from .glossary import FLEET_INFO, SHIP_TYPE_INFO, TERMS
+from .icons import BANNER, SHIP_ICONS
 from .simulation import simulate_availability
 from .vessels import FLEET_DATA
 
@@ -31,8 +33,9 @@ PAGE = """<!doctype html>
 </style>
 </head>
 <body>
+BANNER_PLACEHOLDER
 <h1>Russian Fleet Capability Model</h1>
-<p class="sub">Approximate open-source figures &middot; active hulls only</p>
+<p class="sub">Approximate open-source figures &middot; active hulls only &middot; plain-language explanations below</p>
 <div class="cards" id="cards"></div>
 <h2>Fleets</h2>
 <table id="fleets"></table>
@@ -45,6 +48,14 @@ PAGE = """<!doctype html>
   <button type="submit">Run</button>
 </form>
 <div id="sim-result"></div>
+<h2>About this model</h2>
+<p>This dashboard summarizes an approximate picture of the Russian Navy: which ships exist, which fleet they belong to, what weapons they carry, and how many could realistically put to sea. Numbers are open-source estimates, not exact counts.</p>
+<h3>Fleets</h3>
+<ul id="fleet-info"></ul>
+<h3>Ship types</h3>
+<ul id="type-info"></ul>
+<h3>Glossary</h3>
+<dl id="glossary"></dl>
 <script>
 const fmt = n => Number(n).toLocaleString();
 async function get(url) {
@@ -71,6 +82,13 @@ async function load() {
   ].map(([k, v]) => `<div class="card"><div class="k">${k}</div><div class="v">${v}</div></div>`).join('');
   renderTable('fleets', await get('/api/fleets'), cols);
   renderTable('types', await get('/api/types'), cols);
+  const info = await get('/api/info');
+  document.getElementById('fleet-info').innerHTML =
+    Object.entries(info.fleets).map(([k, v]) => `<li><b>${k} Fleet</b> — ${v}</li>`).join('');
+  document.getElementById('type-info').innerHTML =
+    info.ship_types.map(t => `<li>${t.icon}<br><b>${t.label}</b> — ${t.description}</li>`).join('');
+  document.getElementById('glossary').innerHTML =
+    Object.entries(info.terms).map(([k, v]) => `<dt><b>${k}</b></dt><dd>${v}</dd>`).join('');
 }
 document.getElementById('sim').addEventListener('submit', async e => {
   e.preventDefault();
@@ -92,6 +110,22 @@ load();
 </body>
 </html>
 """
+
+
+def info_payload():
+    return {
+        "terms": TERMS,
+        "fleets": FLEET_INFO,
+        "ship_types": [
+            {
+                "type": t.value,
+                "label": label,
+                "description": description,
+                "icon": SHIP_ICONS[t],
+            }
+            for t, (label, description) in SHIP_TYPE_INFO.items()
+        ],
+    }
 
 
 def summary_payload(name, s):
@@ -128,7 +162,7 @@ class FleetHandler(BaseHTTPRequestHandler):
         path = parsed.path
         try:
             if path == "/":
-                self._send(200, PAGE.encode(), "text/html; charset=utf-8")
+                self._send(200, PAGE.replace("BANNER_PLACEHOLDER", BANNER).encode(), "text/html; charset=utf-8")
             elif path == "/api/summary":
                 self._json(summary_payload("All fleets", summarize(FLEET_DATA)))
             elif path == "/api/fleets":
@@ -141,6 +175,8 @@ class FleetHandler(BaseHTTPRequestHandler):
                     summary_payload(t.value, s)
                     for t, s in by_type(FLEET_DATA).items()
                 ])
+            elif path == "/api/info":
+                self._json(info_payload())
             elif path == "/api/simulate":
                 qs = parse_qs(parsed.query)
                 trials = min(int(qs.get("trials", ["10000"])[0]), 1_000_000)
@@ -176,6 +212,7 @@ def build_static_data():
         "/api/types": [
             summary_payload(t.value, s) for t, s in by_type(FLEET_DATA).items()
         ],
+        "/api/info": info_payload(),
     }
 
 
@@ -195,6 +232,7 @@ def static_simulation(seed=42, trials=10000):
 
 
 def render_static_html():
+    page = PAGE.replace("BANNER_PLACEHOLDER", BANNER)
     inject = (
         "<script>window.__DATA__="
         + json.dumps(build_static_data())
@@ -202,7 +240,7 @@ def render_static_html():
         + json.dumps(static_simulation())
         + ";</script>\n"
     )
-    return PAGE.replace("</head>", inject + "</head>", 1)
+    return page.replace("</head>", inject + "</head>", 1)
 
 
 def run_server(host="127.0.0.1", port=8000):

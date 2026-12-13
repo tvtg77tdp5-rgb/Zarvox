@@ -13,6 +13,8 @@ from fleet_model.analysis import (
     summarize,
 )
 from fleet_model.simulation import simulate_availability
+from fleet_model.glossary import FLEET_INFO, SHIP_TYPE_INFO, TERMS, lookup
+from fleet_model.icons import SHIP_ICONS
 from fleet_model.vessels import (
     BLACK_SEA,
     FLEET_DATA,
@@ -160,6 +162,13 @@ class TestWeb(unittest.TestCase):
         self.assertEqual(len(fleets), 5)
         self.assertTrue(any(t["name"] == "ssbn" for t in types))
 
+    def test_api_info(self):
+        status, data = self.get_json("/api/info")
+        self.assertEqual(status, 200)
+        self.assertIn("terms", data)
+        self.assertEqual(len(data["ship_types"]), len(list(ShipType)))
+        self.assertTrue(all("<svg" in t["icon"] for t in data["ship_types"]))
+
     def test_api_simulate(self):
         status, data = self.get_json("/api/simulate?trials=200&seed=42")
         self.assertEqual(status, 200)
@@ -177,13 +186,37 @@ class TestWeb(unittest.TestCase):
         self.assertEqual(ctx.exception.code, 404)
 
 
+class TestGlossary(unittest.TestCase):
+    def test_every_ship_type_documented(self):
+        for t in ShipType:
+            self.assertIn(t, SHIP_TYPE_INFO)
+            self.assertIn(t, SHIP_ICONS)
+            self.assertIn("<svg", SHIP_ICONS[t])
+
+    def test_every_fleet_documented(self):
+        fleets_in_data = {v.fleet for v in FLEET_DATA}
+        for fleet in fleets_in_data:
+            self.assertIn(fleet, FLEET_INFO)
+
+    def test_glossary_non_empty(self):
+        self.assertGreaterEqual(len(TERMS), 10)
+
+    def test_lookup(self):
+        self.assertIn("Vertical Launch System", lookup("VLS"))
+        self.assertIn("Ballistic-missile", lookup("ssbn"))
+        self.assertIn("Severomorsk", lookup("Northern"))
+        self.assertIsNone(lookup("not-a-term"))
+
+
 class TestStaticReport(unittest.TestCase):
     def test_render_embeds_data(self):
         html = render_static_html()
         self.assertIn("window.__DATA__", html)
         self.assertIn(f'"active": {summarize(FLEET_DATA).active}', html)
         self.assertIn("window.__STATIC_SIM__", html)
-        self.assertNotIn("undefined", html[:200])
+        self.assertIn("/api/info", html)
+        self.assertIn("<svg", html)
+        self.assertNotIn("BANNER_PLACEHOLDER", html)
 
 
 if __name__ == "__main__":

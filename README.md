@@ -63,6 +63,22 @@ cd russian_fleet_model
 python3 -m unittest discover -s tests -v
 ```
 
+## Understanding the model (plain language)
+
+- **Displacement** — how heavy a ship is (tonnes); bigger usually means more capable.
+- **VLS cells** — deck launch tubes for missiles: *strike* cells hold land/sea-attack cruise missiles (e.g. Kalibr), *SAM* cells hold air-defence missiles.
+- **Land-attack salvo** — estimated cruise missiles the fleet could fire at land targets in a first wave.
+- **Submarine codes** — SSBN = nuclear ballistic-missile submarine (strategic deterrent), SSGN = nuclear cruise-missile submarine, SSN = nuclear attack submarine, SSK = diesel submarine (Kilo class).
+- **Readiness** — probability a ship is deployable right now; the power-projection score scales each ship type's weight by readiness.
+
+The web dashboard includes an **About this model** section with ship-type icons,
+fleet descriptions and a full glossary. On the CLI:
+
+```bash
+python3 -m fleet_model explain          # everything
+python3 -m fleet_model explain vls        # one term
+```
+
 ## Notes
 
 - Only hulls with status `active` or `building` count toward capability totals;

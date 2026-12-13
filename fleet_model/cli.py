@@ -1,6 +1,7 @@
 import argparse
 
 from .analysis import by_fleet, by_type, land_attack_salvo, summarize
+from .glossary import FLEET_INFO, SHIP_TYPE_INFO, TERMS, lookup
 from .simulation import simulate_availability
 from .vessels import FLEET_DATA
 from .web import render_static_html, run_server
@@ -69,6 +70,9 @@ def build_parser() -> argparse.ArgumentParser:
     rep = sub.add_parser("report", help="write a static HTML report (no server needed)")
     rep.add_argument("--output", default="report.html")
     rep.set_defaults(func=cmd_report)
+    exp = sub.add_parser("explain", help="plain-language explanation of a term, ship type, or fleet")
+    exp.add_argument("term", nargs="?", default=None)
+    exp.set_defaults(func=cmd_explain)
     return parser
 
 
@@ -80,6 +84,22 @@ def cmd_report(args) -> None:
     with open(args.output, "w", encoding="utf-8") as f:
         f.write(render_static_html())
     print(f"Wrote static report to {args.output}")
+
+
+def cmd_explain(args) -> None:
+    if args.term:
+        result = lookup(args.term)
+        print(result if result else f"No explanation found for '{args.term}'. Try: vls, slbm, ssbn, frigate, northern ...")
+        return
+    print("Glossary:")
+    for term, text in TERMS.items():
+        print(f"  {term}: {text}")
+    print("\nShip types:")
+    for ship_type, (label, description) in SHIP_TYPE_INFO.items():
+        print(f"  {label}: {description}")
+    print("\nFleets:")
+    for fleet, description in FLEET_INFO.items():
+        print(f"  {fleet}: {description}")
 
 
 def main(argv=None) -> None:
