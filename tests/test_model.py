@@ -21,7 +21,7 @@ from fleet_model.vessels import (
     ShipType,
     Vessel,
 )
-from fleet_model.web import make_server
+from fleet_model.web import make_server, render_static_html
 
 
 def make_vessel(name, status="active", readiness=1.0, **arm):
@@ -175,6 +175,15 @@ class TestWeb(unittest.TestCase):
         with self.assertRaises(urllib.error.HTTPError) as ctx:
             self.get("/nope")
         self.assertEqual(ctx.exception.code, 404)
+
+
+class TestStaticReport(unittest.TestCase):
+    def test_render_embeds_data(self):
+        html = render_static_html()
+        self.assertIn("window.__DATA__", html)
+        self.assertIn(f'"active": {summarize(FLEET_DATA).active}', html)
+        self.assertIn("window.__STATIC_SIM__", html)
+        self.assertNotIn("undefined", html[:200])
 
 
 if __name__ == "__main__":

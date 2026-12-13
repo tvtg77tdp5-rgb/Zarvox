@@ -47,7 +47,10 @@ PAGE = """<!doctype html>
 <div id="sim-result"></div>
 <script>
 const fmt = n => Number(n).toLocaleString();
-async function get(url) { const r = await fetch(url); return r.json(); }
+async function get(url) {
+  if (window.__DATA__ && url in window.__DATA__) return window.__DATA__[url];
+  const r = await fetch(url); return r.json();
+}
 function renderTable(id, rows, cols) {
   const t = document.getElementById(id);
   t.innerHTML = '<tr>' + cols.map(c => `<th>${c[1]}</th>`).join('') + '</tr>' +
@@ -71,12 +74,18 @@ async function load() {
 }
 document.getElementById('sim').addEventListener('submit', async e => {
   e.preventDefault();
+  const out = document.getElementById('sim-result');
+  if (window.__STATIC_SIM__) {
+    const r = window.__STATIC_SIM__;
+    out.textContent = `(precomputed, seed ${r.seed}, ${r.trials} trials) mean ${r.mean} hulls (stdev ${r.stdev}), p05/p50/p95 = ${r.p05}/${r.p50}/${r.p95}, min/max ${r.min_available}/${r.max_available}`;
+    return;
+  }
   const trials = document.getElementById('trials').value;
   const seed = document.getElementById('seed').value;
   const r = await get(`/api/simulate?trials=${trials}&seed=${seed}`);
-  if (r.error) { document.getElementById('sim-result').textContent = 'Error: ' + r.error; return; }
-  document.getElementById('sim-result').textContent =
-    `mean ${r.mean.toFixed(1)} hulls (stdev ${r.stdev.toFixed(2)}), p05/p50/p95 = ${r.p05}/${r.p50}/${r.p95}, min/max ${r.min_available}/${r.max_available}`;
+  if (r.error) { out.textContent = 'Error: ' + r.error; return; }
+  out.textContent =
+    `mean ${r.mean} hulls (stdev ${r.stdev}), p05/p50/p95 = ${r.p05}/${r.p50}/${r.p95}, min/max ${r.min_available}/${r.max_available}`;
 });
 load();
 </script>
@@ -156,6 +165,44 @@ class FleetHandler(BaseHTTPRequestHandler):
 
 def make_server(host="127.0.0.1", port=8000):
     return ThreadingHTTPServer((host, port), FleetHandler)
+
+
+def build_static_data():
+    return {
+        "/api/summary": summary_payload("All fleets", summarize(FLEET_DATA)),
+        "/api/fleets": [
+            summary_payload(fleet, s) for fleet, s in by_fleet(FLEET_DATA).items()
+        ],
+        "/api/types": [
+            summary_payload(t.value, s) for t, s in by_type(FLEET_DATA).items()
+        ],
+    }
+
+
+def static_simulation(seed=42, trials=10000):
+    r = simulate_availability(FLEET_DATA, trials=trials, seed=seed)
+    return {
+        "seed": seed,
+        "trials": r.trials,
+        "mean": round(r.mean, 2),
+        "stdev": round(r.stdev, 2),
+        "p05": r.p05,
+        "p50": r.p50,
+        "p95": r.p95,
+        "min_available": r.min_available,
+        "max_available": r.max_available,
+    }
+
+
+def render_static_html():
+    inject = (
+        "<script>window.__DATA__="
+        + json.dumps(build_static_data())
+        + ";window.__STATIC_SIM__="
+        + json.dumps(static_simulation())
+        + ";</script>\n"
+    )
+    return PAGE.replace("</head>", inject + "</head>", 1)
 
 
 def run_server(host="127.0.0.1", port=8000):

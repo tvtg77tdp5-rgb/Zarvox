@@ -3,7 +3,7 @@ import argparse
 from .analysis import by_fleet, by_type, land_attack_salvo, summarize
 from .simulation import simulate_availability
 from .vessels import FLEET_DATA
-from .web import run_server
+from .web import render_static_html, run_server
 
 
 def _print_summary(title, s):
@@ -66,11 +66,20 @@ def build_parser() -> argparse.ArgumentParser:
     serve.add_argument("--host", default="127.0.0.1")
     serve.add_argument("--port", type=int, default=8000)
     serve.set_defaults(func=cmd_serve)
+    rep = sub.add_parser("report", help="write a static HTML report (no server needed)")
+    rep.add_argument("--output", default="report.html")
+    rep.set_defaults(func=cmd_report)
     return parser
 
 
 def cmd_serve(args) -> None:
     run_server(host=args.host, port=args.port)
+
+
+def cmd_report(args) -> None:
+    with open(args.output, "w", encoding="utf-8") as f:
+        f.write(render_static_html())
+    print(f"Wrote static report to {args.output}")
 
 
 def main(argv=None) -> None:

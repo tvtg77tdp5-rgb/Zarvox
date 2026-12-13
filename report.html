@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Russian Fleet Model</title>
+<style>
+ body { font-family: system-ui, sans-serif; margin: 2rem; color: #1a1a2e; background: #f7f8fa; }
+ h1 { margin-bottom: 0.25rem; }
+ .sub { color: #666; margin-top: 0; }
+ .cards { display: flex; flex-wrap: wrap; gap: 1rem; margin: 1rem 0; }
+ .card { background: #fff; border: 1px solid #ddd; border-radius: 8px; padding: 0.75rem 1.25rem; min-width: 140px; }
+ .card .k { font-size: 0.8rem; color: #666; }
+ .card .v { font-size: 1.4rem; font-weight: 600; }
+ table { border-collapse: collapse; margin: 0.5rem 0 1.5rem; background: #fff; }
+ th, td { border: 1px solid #ddd; padding: 6px 12px; text-align: right; }
+ th:first-child, td:first-child { text-align: left; }
+ th { background: #eef0f4; }
+ form { margin: 0.5rem 0; }
+ input { width: 9rem; padding: 4px 6px; }
+ button { padding: 5px 14px; }
+ #sim-result { font-weight: 600; margin-top: 0.5rem; }
+</style>
+<script>window.__DATA__={"/api/summary": {"name": "All fleets", "vessels": 84, "active": 73, "displacement_t": 571690, "strike_vls": 352, "sam_vls": 740, "slbm_tubes": 208, "ashm_launchers": 148, "land_attack_salvo": 396, "projection": 941.3}, "/api/fleets": [{"name": "Baltic", "vessels": 11, "active": 11, "displacement_t": 22110, "strike_vls": 48, "sam_vls": 12, "slbm_tubes": 0, "ashm_launchers": 8, "land_attack_salvo": 56, "projection": 42.05}, {"name": "Black Sea", "vessels": 20, "active": 16, "displacement_t": 47710, "strike_vls": 72, "sam_vls": 72, "slbm_tubes": 0, "ashm_launchers": 0, "land_attack_salvo": 88, "projection": 84.9}, {"name": "Caspian", "vessels": 3, "active": 3, "displacement_t": 2400, "strike_vls": 16, "sam_vls": 0, "slbm_tubes": 0, "ashm_launchers": 0, "land_attack_salvo": 16, "projection": 9.4}, {"name": "Northern", "vessels": 25, "active": 20, "displacement_t": 332300, "strike_vls": 112, "sam_vls": 320, "slbm_tubes": 160, "ashm_launchers": 68, "land_attack_salvo": 112, "projection": 520.85}, {"name": "Pacific", "vessels": 25, "active": 23, "displacement_t": 167170, "strike_vls": 104, "sam_vls": 336, "slbm_tubes": 48, "ashm_launchers": 72, "land_attack_salvo": 124, "projection": 284.1}], "/api/types": [{"name": "auxiliary", "vessels": 1, "active": 1, "displacement_t": 500, "strike_vls": 0, "sam_vls": 0, "slbm_tubes": 0, "ashm_launchers": 0, "land_attack_salvo": 0, "projection": 0.9}, {"name": "corvette", "vessels": 24, "active": 24, "displacement_t": 32100, "strike_vls": 152, "sam_vls": 92, "slbm_tubes": 0, "ashm_launchers": 40, "land_attack_salvo": 152, "projection": 98.25}, {"name": "cruiser", "vessels": 3, "active": 3, "displacement_t": 51000, "strike_vls": 0, "sam_vls": 224, "slbm_tubes": 0, "ashm_launchers": 52, "land_attack_salvo": 0, "projection": 144.0}, {"name": "destroyer", "vessels": 4, "active": 4, "displacement_t": 30000, "strike_vls": 0, "sam_vls": 256, "slbm_tubes": 0, "ashm_launchers": 32, "land_attack_salvo": 0, "projection": 76.5}, {"name": "frigate", "vessels": 6, "active": 6, "displacement_t": 28200, "strike_vls": 72, "sam_vls": 168, "slbm_tubes": 0, "ashm_launchers": 0, "land_attack_salvo": 72, "projection": 70.5}, {"name": "landing", "vessels": 6, "active": 6, "displacement_t": 29320, "strike_vls": 0, "sam_vls": 0, "slbm_tubes": 0, "ashm_launchers": 0, "land_attack_salvo": 0, "projection": 30.4}, {"name": "ssbn", "vessels": 13, "active": 13, "displacement_t": 272500, "strike_vls": 0, "sam_vls": 0, "slbm_tubes": 208, "ashm_launchers": 0, "land_attack_salvo": 0, "projection": 402.0}, {"name": "ssgn", "vessels": 5, "active": 5, "displacement_t": 79200, "strike_vls": 128, "sam_vls": 0, "slbm_tubes": 0, "ashm_launchers": 24, "land_attack_salvo": 128, "projection": 92.5}, {"name": "ssk", "vessels": 10, "active": 10, "displacement_t": 36100, "strike_vls": 0, "sam_vls": 0, "slbm_tubes": 0, "ashm_launchers": 0, "land_attack_salvo": 40, "projection": 20.25}, {"name": "ssn", "vessels": 1, "active": 1, "displacement_t": 12770, "strike_vls": 0, "sam_vls": 0, "slbm_tubes": 0, "ashm_launchers": 0, "land_attack_salvo": 4, "projection": 6.0}]};window.__STATIC_SIM__={"seed": 42, "trials": 10000, "mean": 55.09, "stdev": 3.6, "p05": 49.0, "p50": 55.0, "p95": 61.0, "min_available": 41, "max_available": 69};</script>
+</head>
+<body>
+<h1>Russian Fleet Capability Model</h1>
+<p class="sub">Approximate open-source figures &middot; active hulls only</p>
+<div class="cards" id="cards"></div>
+<h2>Fleets</h2>
+<table id="fleets"></table>
+<h2>Ship types</h2>
+<table id="types"></table>
+<h2>Readiness simulation</h2>
+<form id="sim">
+  <label>Trials <input id="trials" type="number" value="10000" min="1" max="1000000"></label>
+  <label>Seed <input id="seed" type="number" placeholder="random"></label>
+  <button type="submit">Run</button>
+</form>
+<div id="sim-result"></div>
+<script>
+const fmt = n => Number(n).toLocaleString();
+async function get(url) {
+  if (window.__DATA__ && url in window.__DATA__) return window.__DATA__[url];
+  const r = await fetch(url); return r.json();
+}
+function renderTable(id, rows, cols) {
+  const t = document.getElementById(id);
+  t.innerHTML = '<tr>' + cols.map(c => `<th>${c[1]}</th>`).join('') + '</tr>' +
+    rows.map(r => '<tr>' + cols.map(c => {
+      const v = r[c[0]];
+      return `<td>${typeof v === 'number' ? fmt(Math.round(v * 10) / 10) : v}</td>`;
+    }).join('') + '</tr>').join('');
+}
+const cols = [['name','Name'],['active','Active'],['displacement_t','Displacement t'],['strike_vls','Strike VLS'],['sam_vls','SAM VLS'],['slbm_tubes','SLBM'],['ashm_launchers','AShM'],['land_attack_salvo','Salvo'],['projection','Projection']];
+async function load() {
+  const s = await get('/api/summary');
+  document.getElementById('cards').innerHTML = [
+    ['Active hulls', s.active + ' / ' + s.vessels],
+    ['Displacement', fmt(s.displacement_t) + ' t'],
+    ['Land-attack salvo', fmt(s.land_attack_salvo)],
+    ['SLBM tubes', fmt(s.slbm_tubes)],
+    ['Projection', s.projection]
+  ].map(([k, v]) => `<div class="card"><div class="k">${k}</div><div class="v">${v}</div></div>`).join('');
+  renderTable('fleets', await get('/api/fleets'), cols);
+  renderTable('types', await get('/api/types'), cols);
+}
+document.getElementById('sim').addEventListener('submit', async e => {
+  e.preventDefault();
+  const out = document.getElementById('sim-result');
+  if (window.__STATIC_SIM__) {
+    const r = window.__STATIC_SIM__;
+    out.textContent = `(precomputed, seed ${r.seed}, ${r.trials} trials) mean ${r.mean} hulls (stdev ${r.stdev}), p05/p50/p95 = ${r.p05}/${r.p50}/${r.p95}, min/max ${r.min_available}/${r.max_available}`;
+    return;
+  }
+  const trials = document.getElementById('trials').value;
+  const seed = document.getElementById('seed').value;
+  const r = await get(`/api/simulate?trials=${trials}&seed=${seed}`);
+  if (r.error) { out.textContent = 'Error: ' + r.error; return; }
+  out.textContent =
+    `mean ${r.mean} hulls (stdev ${r.stdev}), p05/p50/p95 = ${r.p05}/${r.p50}/${r.p95}, min/max ${r.min_available}/${r.max_available}`;
+});
+load();
+</script>
+</body>
+</html>

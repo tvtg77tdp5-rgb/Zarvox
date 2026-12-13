@@ -38,6 +38,15 @@ per-type tables, and an interactive readiness simulation. The server binds to
 loopback only. JSON API: `/api/summary`, `/api/fleets`, `/api/types`,
 `/api/simulate?trials=10000&seed=42`.
 
+### Static report (no server)
+
+```bash
+python3 -m fleet_model report --output report.html
+```
+
+Open `report.html` in any browser — all data is embedded, so it works offline.
+The committed `report.html` in this repository is generated exactly this way.
+
 ### Library
 
 ```python
